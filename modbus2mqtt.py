@@ -252,6 +252,23 @@ class HoldingRegister(Register):
         self.byteorder = Endian.LITTLE if (byteorder.lower() == "little" or littleendian) else Endian.BIG
         self.wordorder = Endian.LITTLE if (wordorder.lower() == "little" or littleendian) else Endian.BIG
         self.littleendian = True if (littleendian or (byteorder.lower() == "little" and wordorder.lower() == "little")) else False
+        #ChatGPT suggestion
+        self.bit_offset = kvargs.get("bit_offset")
+        self.bit_length = kvargs.get("bit_length", 1)
+
+        if self.bit_offset is not None:
+            self.bit_offset = int(self.bit_offset)
+            self.bit_length = int(self.bit_length)
+
+            if self.bit_offset < 0 or self.bit_offset > 15:
+                raise ValueError(f"Invalid bit_offset ({self.bit_offset})")
+
+            if self.bit_length < 1 or self.bit_length > 16:
+                raise ValueError(f"Invalid bit_length ({self.bit_length})")
+
+            if self.bit_offset + self.bit_length > 16:
+                raise ValueError("bit_offset + bit_length exceeds register size")
+        #ChatGPT END
 
     def get_value(self, src):
         unitid = self.unitid
@@ -298,6 +315,13 @@ class HoldingRegister(Register):
             if (self.maxvalue is not None and float(val) > float(self.maxvalue)) or (self.minvalue is not None and float(val) < float(self.minvalue)):
                 return None
             return val
+        
+        #ChatGPT Suggestion
+        # Extract bit field if requested
+        if self.bit_offset is not None:
+            mask = (1 << self.bit_length) - 1
+            val = (int(val) >> self.bit_offset) & mask
+        #ChatGTP END
 
         if self.signed and int(val) >= 32768:
             val = int(val) - 65535
