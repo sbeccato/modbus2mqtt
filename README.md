@@ -75,15 +75,16 @@ sources:
 
   # Your modbus sources to retrieve data from
 
-  - name: "deye-inverter"  # <--- (required) Name of your soruce
-    schema: deye-inverter  # <--- (required) Name of the schema to read from this device
-    host: "192.168.0.30"   # <--- (optional) Replace with the modbus gateway IP (default is loclahost)
-    port: 502              # <--- (optional) Port your gateway is listening on (default is 502)
-    unitid: 1              # <--- (optional) Modbus device id to read from (default is 1)
-    topic_prefix: "abc"    # <--- (optional) Appened after <mqtt.topic_prefix>/
-    control_topic: "abc"   # <--- (optional) Topic to publish online state and listen to rpc messages on
+  - name: "deye-inverter" 	 	# <--- (required) Name of your soruce
+    schema: deye-inverter  		# <--- (required) Name of the schema to read from this device
+    host: "192.168.0.30"   		# <--- (optional) Replace with the modbus gateway IP (default is loclahost)
+    port: 502              		# <--- (optional) Port your gateway is listening on (default is 502)
+    unitid: 1              		# <--- (optional) Modbus device id to read from (default is 1)
+    topic_prefix: "abc"    		# <--- (optional) Appened after <mqtt.topic_prefix>/
+    control_topic: "abc"   		# <--- (optional) Topic to publish online state and listen to rpc messages on
                                    Appened after <mqtt.topic_prefix>/. Dfault is name
-    pollms: 1000           # <--- (optional) Modbus polling interval in ms (default is 1000)
+    pollms: 1000           		# <--- (optional) Modbus polling interval in ms (default is 1000)
+	publish_unchanged: true		# <--- (optional) Publish MQTT messages after every successful register read, regardless of whether the value has changed (default is false)
 ```
 
 
