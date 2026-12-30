@@ -382,7 +382,8 @@ class ModbusSource:
     def __init__(self, name: str, broker: MqttBroker, host: str, port: int,
                 schema: Schema, unitid: int = 1, topic_prefix: str = None,
                 control_topic: str = None,
-                pollms: int = 100, enabled: bool = True):
+                pollms: int = 100, enabled: bool = True,
+                publish_unchanged: bool = False):
         self.mqtt = broker
         self.host = host
         self.port = port
@@ -404,6 +405,7 @@ class ModbusSource:
         self.lock = Lock()
         self.is_active = False
         self.pollms = pollms
+        self.publish_unchanged = publish_unchanged
         self.is_online = False
         self.was_online = None
         self.topic_prefix = topic_prefix
@@ -448,9 +450,14 @@ class ModbusSource:
                         self.is_online = True
                         rid = id(r)
                         with self.lock:
-                            if self.cache.get(rid, None) is None or self.cache[rid] != val:
+                            if (
+                                self.publish_unchanged
+                                or self.cache.get(rid, None) is None
+                                or self.cache[rid] != val
+                            ):
                                 self.track[rid] = True
-                            self.cache[rid] = val
+
+                        self.cache[rid] = val
 
                 while not self.queue.empty():
 
@@ -576,7 +583,8 @@ def main(argv):
                 pollms=int(source.get("pollms", 1000)),
                 topic_prefix=source.get("topic_prefix", None),
                 control_topic=source.get("control_topic", None),
-                enabled=bool(source.get("enabled", True))
+                enabled=bool(source.get("enabled", True)),
+                publish_unchanged=bool(source.get("publish_unchanged", False))
             )
         )
 
